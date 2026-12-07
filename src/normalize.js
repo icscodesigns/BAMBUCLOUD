@@ -73,6 +73,13 @@ function amsColor(hex) {
   return `#${hex.slice(0, 6).toUpperCase()}`;
 }
 
+// HMS que la impresora levanta cuando un CLIENTE (Studio, Handy...) con
+// version incompatible se conecta, y retira al desconectarse. No es un fallo
+// de la impresora: cada conexion aparecia como un error nuevo en la actividad
+// y en las notificaciones aunque estuviera en reposo.
+//   0500_0500_0001_0031 "Studio / Suite no es compatible con este dispositivo"
+const TRANSIENT_HMS = new Set(['0500_0500_0001_0031']);
+
 export function normalize(state = {}) {
   const p = state.print || {};
 
@@ -128,7 +135,7 @@ export function normalize(state = {}) {
         .padStart(4, '0')}_${(code & 0xffff).toString(16).padStart(4, '0')}`.toUpperCase(),
       severity: (code >>> 16) & 0xffff,
     };
-  });
+  }).filter((h) => !TRANSIENT_HMS.has(h.id));
 
   return {
     // Estado general
